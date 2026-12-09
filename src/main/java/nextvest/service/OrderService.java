@@ -32,6 +32,7 @@ public class OrderService {
     private final PositionRepository positionRepository;
     private final UserRepository userRepository;
     private final RiskProfileRepository riskProfileRepository;
+    private final LearningService learningService;
 
     public OrderService(OrderRepository orderRepository,
                         WalletService walletService,
@@ -39,7 +40,8 @@ public class OrderService {
                         InstrumentRepository instrumentRepository,
                         PositionRepository positionRepository,
                         UserRepository userRepository,
-                        RiskProfileRepository riskProfileRepository) {
+                        RiskProfileRepository riskProfileRepository,
+                        LearningService learningService) {
         this.orderRepository = orderRepository;
         this.walletService = walletService;
         this.portfolioService = portfolioService;
@@ -47,12 +49,14 @@ public class OrderService {
         this.positionRepository = positionRepository;
         this.userRepository = userRepository;
         this.riskProfileRepository = riskProfileRepository;
+        this.learningService = learningService;
     }
 
     @Transactional
     public Order buy(Integer userId, Integer instrumentId, Integer units) {
         validateUnits(units);
         User user = getActiveUser(userId);
+        learningService.requireEnabled(userId);
 
         Instrument instrument = findInstrument(instrumentId);
         if (!Boolean.TRUE.equals(instrument.getActive())) {
@@ -85,6 +89,7 @@ public class OrderService {
     public Order sell(Integer userId, Integer instrumentId, Integer units) {
         validateUnits(units);
         User user = getActiveUser(userId);
+        learningService.requireEnabled(userId);
 
         Instrument instrument = findInstrument(instrumentId);
         requirePrice(instrument);
