@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Map;
@@ -54,13 +55,18 @@ public class BrevoMailService {
                 "subject", subject,
                 "htmlContent", htmlContent
         );
-        restClient.post()
-                .uri("/v3/smtp/email")
-                .header("api-key", apiKey)
-                .header("accept", "application/json")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(body)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.post()
+                    .uri("/v3/smtp/email")
+                    .header("api-key", apiKey)
+                    .header("accept", "application/json")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException ex) {
+            log.error("Brevo rechazó el envío o no respondió", ex);
+            throw new BusinessException("No pudimos enviar el mail en este momento. Intentá de nuevo más tarde");
+        }
     }
 }

@@ -11,6 +11,8 @@ import nextvest.model.User;
 import nextvest.repository.AuthorizationTokenRepository;
 import nextvest.repository.LegalRepresentativeRepository;
 import nextvest.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,18 +24,22 @@ import java.util.UUID;
 @Service
 public class AuthorizationService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthorizationService.class);
     private static final String EMAIL_REGEX = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
 
     private final AuthorizationTokenRepository tokenRepository;
     private final LegalRepresentativeRepository representativeRepository;
     private final UserRepository userRepository;
+    private final AuthorizationMailService mailService;
 
     public AuthorizationService(AuthorizationTokenRepository tokenRepository,
                                 LegalRepresentativeRepository representativeRepository,
-                                UserRepository userRepository) {
+                                UserRepository userRepository,
+                                AuthorizationMailService mailService) {
         this.tokenRepository = tokenRepository;
         this.representativeRepository = representativeRepository;
         this.userRepository = userRepository;
+        this.mailService = mailService;
     }
 
     public LegalRepresentative registerRepresentative(Integer userId,
@@ -49,7 +55,27 @@ public class AuthorizationService {
         User user = findUser(userId);
         representative.setId(null);
         representative.setUser(user);
-        return representativeRepository.save(representative);
+        LegalRepresentative saved = representativeRepository.save(representative);
+
+        // El mail al representante sale solo. Si falla, el registro igual queda guardado
+        // y el administrador puede reenviarlo desde el panel.
+        try {
+            mailService.sendRequest(user, saved, generateToken(userId));
+        } catch (RuntimeException ex) {
+            log.error("No se pudo enviar el mail de autorización del usuario {}", userId, ex);
+        }
+        return saved;
+    }
+
+    /** Genera un token nuevo y reenvía el mail al representante. Devuelve el mail al que se envió. */
+    public String resendAuthorizationEmail(Integer userId) {
+        User user = findUser(userId);
+        requirePending(user);
+        LegalRepresentative rep = representativeRepository.findByUserId(userId)
+                .orElseThrow(() -> new BusinessException("El usuario no tiene representante legal cargado"));
+        AuthorizationToken token = generateToken(userId);
+        mailService.sendRequest(user, rep, token);
+        return rep.getEmail();
     }
 
     public AuthorizationToken generateToken(Integer userId) {
@@ -114,6 +140,7 @@ public class AuthorizationService {
 
         user.setAccountStatus("ACTIVA");
         userRepository.save(user);
+        notifyDecision(user, true);
     }
 
     @Transactional
@@ -128,6 +155,7 @@ public class AuthorizationService {
 
         user.setAccountStatus("RECHAZADA");
         userRepository.save(user);
+        notifyDecision(user, false);
     }
 
     public LegalRepresentative getRepresentativeByUserId(Integer userId) {
@@ -154,6 +182,15 @@ public class AuthorizationService {
                 token.getUsed(),
                 token.getUser().getId()
         );
+    }
+
+    // Aviso al chico. Si el mail falla, la decisión del representante igual queda registrada.
+    private void notifyDecision(User user, boolean approved) {
+        try {
+            mailService.sendDecision(user, approved);
+        } catch (RuntimeException ex) {
+            log.error("No se pudo avisar la decisión al usuario {}", user.getId(), ex);
+        }
     }
 
     private User findUser(Integer userId) {
