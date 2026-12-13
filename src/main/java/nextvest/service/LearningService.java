@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -107,7 +108,11 @@ public class LearningService {
         List<ExamQuestionResponse> list = new ArrayList<>();
         for (int i = 0; i < ExamBank.QUESTIONS.size(); i++) {
             ExamBank.Question q = ExamBank.QUESTIONS.get(i);
-            list.add(new ExamQuestionResponse(i + 1, q.text(), q.options()));
+            // Las opciones salen en otro orden cada vez. Cada una conserva su id (A, B o C),
+            // y la corrección se hace por id, así que el orden en pantalla no afecta el puntaje.
+            List<ExamQuestionResponse.Option> options = new ArrayList<>(q.options());
+            Collections.shuffle(options);
+            list.add(new ExamQuestionResponse(i + 1, q.text(), options));
         }
         return list;
     }
