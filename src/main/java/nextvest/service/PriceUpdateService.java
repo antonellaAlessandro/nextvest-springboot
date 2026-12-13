@@ -14,6 +14,8 @@ import java.util.Optional;
 /**
  * Actualiza el precio de los instrumentos activos con los datos de IOL.
  * Si IOL no responde o no tiene el instrumento, se conserva el último precio guardado.
+ *
+ * La actualización automática se activa con la variable de entorno IOL_ENABLED=true.
  */
 @Service
 public class PriceUpdateService {
@@ -50,10 +52,8 @@ public class PriceUpdateService {
         int updated = 0;
         for (Instrument instrument : instrumentRepository.findByActiveTrue()) {
             try {
-                // Los FCI se consultan con plazo T0; el resto con T1.
-                Optional<IolClient.Quote> quote = "FCI".equals(instrument.getType())
-                        ? iolClient.getFciQuote(instrument.getTicker())
-                        : iolClient.getMarketQuote(instrument.getTicker());
+                Optional<IolClient.Quote> quote =
+                        iolClient.getQuoteFor(instrument.getType(), instrument.getTicker());
 
                 if (quote.isPresent()) {
                     instrument.setCurrentPrice(quote.get().price());

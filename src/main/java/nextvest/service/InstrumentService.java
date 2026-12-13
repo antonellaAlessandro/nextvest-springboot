@@ -22,7 +22,7 @@ public class InstrumentService {
         this.instrumentRepository = instrumentRepository;
     }
 
-    // Solo instrumentos con precio: un instrumento nuevo aparece cuando IOL le informa el primero.
+    // Solo instrumentos con precio: uno nuevo aparece cuando IOL le informa el primero.
     public List<Instrument> getAllActive() {
         return instrumentRepository.findByActiveTrueAndCurrentPriceNotNull();
     }
@@ -37,7 +37,8 @@ public class InstrumentService {
                 .findByActiveTrueAndCurrentPriceNotNullAndMinimumProfileIn(allowed);
     }
 
-    public Instrument save(Instrument instrument) {
+    // Valida los datos obligatorios y normaliza el tipo (mayúsculas). No toca el precio.
+    public void normalizeAndValidate(Instrument instrument) {
         if (isBlank(instrument.getName())
                 || isBlank(instrument.getTicker())
                 || isBlank(instrument.getType())
@@ -51,6 +52,10 @@ public class InstrumentService {
                     "El tipo de instrumento no es válido. Usá FCI, CEDEAR, BOND o STOCK");
         }
         instrument.setType(type);
+    }
+
+    public Instrument save(Instrument instrument) {
+        normalizeAndValidate(instrument);
 
         // El precio es opcional: si no viene, lo completa la actualización desde IOL.
         if (instrument.getCurrentPrice() != null) {

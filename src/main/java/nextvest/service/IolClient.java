@@ -56,6 +56,11 @@ public class IolClient {
     // Precio actual y variación del día (en %) de un instrumento.
     public record Quote(double price, Double changePercent) {}
 
+    // Elige el plazo según el tipo: los FCI van con T0 y el resto con T1.
+    public Optional<Quote> getQuoteFor(String type, String symbol) {
+        return "FCI".equalsIgnoreCase(type) ? getFciQuote(symbol) : getMarketQuote(symbol);
+    }
+
     // Acciones, bonos y CEDEARs: plazo T1 (24 horas).
     public Optional<Quote> getMarketQuote(String symbol) {
         return extractQuote(getQuote(symbol, term, true));
