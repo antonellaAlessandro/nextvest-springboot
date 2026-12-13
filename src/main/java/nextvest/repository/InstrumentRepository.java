@@ -11,4 +11,10 @@ public interface InstrumentRepository extends JpaRepository<Instrument, Integer>
     List<Instrument> findByActiveTrue();
 
     List<Instrument> findByActiveTrueAndMinimumProfileIn(List<RiskProfileType> profiles);
+
+    // Solo instrumentos que ya tienen precio (los que IOL todavía no informó no se muestran).
+    List<Instrument> findByActiveTrueAndCurrentPriceNotNull();
+
+    List<Instrument> findByActiveTrueAndCurrentPriceNotNullAndMinimumProfileIn(
+            List<RiskProfileType> profiles);
 }
