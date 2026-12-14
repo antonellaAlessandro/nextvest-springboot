@@ -20,13 +20,13 @@ final class ExamBank {
 
     static final List<Question> QUESTIONS = List.of(
             // Etapa 1: ahorrar
-            new Question("Todas las semanas, Valen gasta unos $ 5.000 en delivery, kiosco y viajes en app sin darse cuenta. "
+            new Question("Todas las semanas, Delfi gasta unos $ 5.000 en delivery, kiosco y viajes en app sin darse cuenta. "
                     + "¿Cómo se llaman esos gastos?",
                     List.of(o("A", "Gastos fijos del hogar"),
                             o("B", "Gastos de emergencia"),
                             o("C", "Gastos hormiga")),
                     "C"),
-            new Question("Valen duda entre unos auriculares de contado y los mismos en cuotas con interés. "
+            new Question("Delfi duda entre unos auriculares de contado y los mismos en cuotas con interés. "
                     + "¿Qué le conviene mirar?",
                     List.of(o("A", "Cuánto termina pagando en total, con todas las cuotas"),
                             o("B", "La cuota más baja, sin mirar el total"),
@@ -34,7 +34,7 @@ final class ExamBank {
                     "A"),
 
             // Etapa 2: el dinero y el tiempo
-            new Question("Si los precios suben un 10 % en un año, ¿qué pasa con $ 30.000 guardados sin hacer nada?",
+            new Question("Si los precios suben un 10 % en un año, ¿qué pasa con $ 10.000 guardados sin hacer nada?",
                     List.of(o("A", "Siguen comprando exactamente lo mismo que hoy"),
                             o("B", "Alcanzan para comprar menos que hoy"),
                             o("C", "Compran más cosas que hoy")),
@@ -51,7 +51,7 @@ final class ExamBank {
                             o("B", "Invertir una parte, por las dudas"),
                             o("C", "Aprovechar rápido antes de que se termine")),
                     "A"),
-            new Question("Valen puso todos sus ahorros en una sola inversión y le fue mal. ¿Qué lo habría protegido más?",
+            new Question("Delfi puso todos sus ahorros en una sola inversión y le fue mal. ¿Qué lo habría protegido más?",
                     List.of(o("A", "Haber comprado más de esa misma inversión cuando bajó"),
                             o("B", "Haber repartido el dinero en distintos instrumentos"),
                             o("C", "Haber vendido todo en cuanto bajó un poquito")),
