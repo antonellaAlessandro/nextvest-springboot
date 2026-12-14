@@ -22,4 +22,8 @@ public class Wallet {
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
+
+    // Último mes (formato 2026-12) en que se acreditó el saldo mensual. Evita acreditar dos veces en el mismo mes.
+    @Column(name = "last_refill_month", length = 7)
+    private String lastRefillMonth;
 }

@@ -28,14 +28,6 @@ public class WalletController {
         return ResponseEntity.ok(walletService.toResponse(walletService.getByUserId(userId)));
     }
 
-    @PostMapping("/user/{userId}/add")
-    public ResponseEntity<WalletResponse> addBalance(@PathVariable Integer userId,
-                                                     @RequestBody Double amount,
-                                                     Authentication authentication) {
-        accessGuard.checkOwnerOrAdmin(userId, authentication);
-        return ResponseEntity.ok(walletService.toResponse(walletService.addBalance(userId, amount)));
-    }
-
     @PostMapping("/user/{userId}/deduct")
     public ResponseEntity<WalletResponse> deductBalance(@PathVariable Integer userId,
                                                         @RequestBody Double amount,
