@@ -66,6 +66,14 @@ public class WalletService {
         return walletRepository.save(wallet);
     }
 
+    /** Al activar la cuenta: el saldo inicial cuenta como el de este mes, así no se acredita otro de más al primer acceso. */
+    public void markCurrentMonthAsRefilled(Integer userId) {
+        walletRepository.findByUserId(userId).ifPresent(wallet -> {
+            wallet.setLastRefillMonth(currentMonth());
+            walletRepository.save(wallet);
+        });
+    }
+
     private Wallet refillIfDue(Wallet wallet) {
         String month = currentMonth();
         if (month.equals(wallet.getLastRefillMonth())) return wallet;

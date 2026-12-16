@@ -31,15 +31,18 @@ public class AuthorizationService {
     private final LegalRepresentativeRepository representativeRepository;
     private final UserRepository userRepository;
     private final AuthorizationMailService mailService;
+    private final WalletService walletService;
 
     public AuthorizationService(AuthorizationTokenRepository tokenRepository,
                                 LegalRepresentativeRepository representativeRepository,
                                 UserRepository userRepository,
-                                AuthorizationMailService mailService) {
+                                AuthorizationMailService mailService,
+                                WalletService walletService) {
         this.tokenRepository = tokenRepository;
         this.representativeRepository = representativeRepository;
         this.userRepository = userRepository;
         this.mailService = mailService;
+        this.walletService = walletService;
     }
 
     public LegalRepresentative registerRepresentative(Integer userId,
@@ -140,6 +143,8 @@ public class AuthorizationService {
 
         user.setAccountStatus("ACTIVA");
         userRepository.save(user);
+        // El saldo mensual empieza a contar desde el mes en que la cuenta se activa.
+        walletService.markCurrentMonthAsRefilled(user.getId());
         notifyDecision(user, true);
     }
 
