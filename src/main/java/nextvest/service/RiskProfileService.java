@@ -19,6 +19,8 @@ import java.util.Set;
 public class RiskProfileService {
 
     private static final int QUESTION_COUNT = 6;
+    // Repeticiones permitidas del test dentro de una ventana móvil de 12 meses.
+    static final int MAX_RETAKES = 3;
     private static final Set<String> VALID_ANSWERS = Set.of("A", "B");
 
     private final RiskProfileRepository riskProfileRepository;
@@ -37,12 +39,23 @@ public class RiskProfileService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
 
-        RiskProfile profile = riskProfileRepository.findByUserId(userId)
-                .orElseGet(() -> {
-                    RiskProfile created = new RiskProfile();
-                    created.setUser(user);
-                    return created;
-                });
+        RiskProfile profile = riskProfileRepository.findByUserId(userId).orElse(null);
+        if (profile == null) {
+            // Primer test: no cuenta como repetición.
+            profile = new RiskProfile();
+            profile.setUser(user);
+        } else {
+            // Repetición: se descartan las de hace más de 12 meses y se controla el límite.
+            List<LocalDate> recent = recentRetakes(profile);
+            if (recent.size() >= MAX_RETAKES) {
+                LocalDate next = recent.get(0).plusYears(1);
+                throw new BusinessException("Ya usaste las " + MAX_RETAKES
+                        + " repeticiones del test de los últimos 12 meses. Vas a poder repetirlo de nuevo el "
+                        + next.getDayOfMonth() + "/" + next.getMonthValue() + "/" + next.getYear() + ".");
+            }
+            recent.add(LocalDate.now());
+            profile.setRetakeDates(recent);
+        }
 
         profile.setType(type);
         profile.setEvaluationDate(LocalDate.now());
@@ -93,13 +106,31 @@ public class RiskProfileService {
         return RiskProfileType.MODERATE;
     }
 
+    // Repeticiones de los últimos 12 meses, de la más vieja a la más nueva.
+    private List<LocalDate> recentRetakes(RiskProfile profile) {
+        LocalDate limit = LocalDate.now().minusYears(1);
+        List<LocalDate> recent = new ArrayList<>();
+        if (profile.getRetakeDates() != null) {
+            for (LocalDate d : profile.getRetakeDates()) {
+                if (d.isAfter(limit)) recent.add(d);
+            }
+        }
+        recent.sort(null);
+        return recent;
+    }
+
     public RiskProfileResponse toResponse(RiskProfile profile) {
+        List<LocalDate> recent = recentRetakes(profile);
+        int left = Math.max(0, MAX_RETAKES - recent.size());
+        LocalDate next = left == 0 ? recent.get(0).plusYears(1) : null;
         return new RiskProfileResponse(
                 profile.getId(),
                 profile.getType(),
                 profile.getEvaluationDate(),
                 profile.getAnswers(),
-                profile.getUser().getId()
+                profile.getUser().getId(),
+                left,
+                next
         );
     }
 }

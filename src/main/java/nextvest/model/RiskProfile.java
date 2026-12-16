@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -31,6 +32,11 @@ public class RiskProfile {
             joinColumns = @JoinColumn(name = "risk_profile_id"))
     @Column(name = "answer")
     private List<String> answers;
+
+    // Fechas de las repeticiones del test (solo las de los últimos 12 meses).
+    @Convert(converter = LocalDateListConverter.class)
+    @Column(name = "retake_dates", length = 120)
+    private List<LocalDate> retakeDates = new ArrayList<>();
 
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)

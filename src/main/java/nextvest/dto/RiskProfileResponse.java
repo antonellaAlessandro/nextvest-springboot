@@ -10,5 +10,7 @@ public record RiskProfileResponse(
         RiskProfileType type,
         LocalDate evaluationDate,
         List<String> answers,
-        Integer userId
+        Integer userId,
+        int retakesLeft,
+        LocalDate nextRetakeDate
 ) {}
